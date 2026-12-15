@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- The only permission: redraw the widget after the phone restarts. No internet. -->
+    <!-- Redraw the widget and restore reminders after the phone restarts. No internet. -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- Asked for only when the person turns reminders on (Android 13 and later). -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <application
         android:name=".MementoApp"
@@ -74,5 +76,8 @@
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
             </intent-filter>
         </receiver>
+        <receiver
+            android:name=".notify.ReminderReceiver"
+            android:exported="false" />
     </application>
 </manifest>

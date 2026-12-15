@@ -2,6 +2,7 @@ package app.memento
 
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
+import android.net.Uri
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -18,6 +19,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.lifecycleScope
 import app.memento.core.life.LifeCalculator
 import app.memento.core.life.LifeGrid
 import app.memento.core.life.LifeState
@@ -28,12 +30,17 @@ import app.memento.ui.AppUiState
 import app.memento.ui.AppViewModel
 import app.memento.ui.home.HomeModel
 import app.memento.ui.home.HomeScreen
+import app.memento.ui.lines.LinesScreen
+import app.memento.ui.reminders.RemindersScreen
 import app.memento.ui.onboarding.OnboardingScreen
 import app.memento.ui.settings.SettingsScreen
 import app.memento.ui.theme.LocalPalette
 import app.memento.ui.theme.MementoTheme
 import app.memento.widget.LargeWidgetReceiver
 import java.time.LocalDateTime
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class MainActivity : ComponentActivity() {
 
@@ -53,11 +60,12 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    private enum class Screen { HOME, SETTINGS, EDIT_LIFE }
+    private enum class Screen { HOME, SETTINGS, EDIT_LIFE, REMINDERS, LINES }
 
     @Composable
     private fun Root(settings: MementoSettings, now: LocalDateTime) {
         var screen by rememberSaveable { mutableStateOf(Screen.HOME) }
+        var backupNote by rememberSaveable { mutableStateOf<String?>(null) }
         val today = now.toLocalDate()
         when (val life = LifeCalculator.state(settings.life, today)) {
             LifeState.NotConfigured -> OnboardingScreen(today = today, onDone = viewModel::saveLife)
@@ -92,6 +100,22 @@ class MainActivity : ComponentActivity() {
                     onEditLife = { screen = Screen.EDIT_LIFE },
                     onUpdate = viewModel::update,
                     onReset = { viewModel.resetEverything(); screen = Screen.HOME },
+                    onOpenReminders = { screen = Screen.REMINDERS },
+                    onOpenLines = { screen = Screen.LINES },
+                    onExport = { uri -> exportTo(uri) { backupNote = it } },
+                    onRestore = { uri -> restoreFrom(uri) { backupNote = it } },
+                    backupNote = backupNote,
+                )
+                Screen.REMINDERS -> RemindersScreen(
+                    settings = settings,
+                    onBack = { screen = Screen.SETTINGS },
+                    onUpdate = viewModel::update,
+                    onSample = viewModel::sendSample,
+                )
+                Screen.LINES -> LinesScreen(
+                    favourites = settings.favourites,
+                    onBack = { screen = Screen.SETTINGS },
+                    onToggle = viewModel::toggleFavourite,
                 )
                 Screen.EDIT_LIFE -> OnboardingScreen(
                     today = today,
@@ -118,4 +142,49 @@ class MainActivity : ComponentActivity() {
             manager.requestPinAppWidget(ComponentName(this, LargeWidgetReceiver::class.java), null, null)
         }
     }
+
+    private fun exportTo(uri: Uri, report: (String) -> Unit) {
+        lifecycleScope.launch {
+            val ok = runCatching {
+                val text = viewModel.exportText()
+                withContext(Dispatchers.IO) {
+                    contentResolver.openOutputStream(uri, "wt")?.use { it.write(text.toByteArray(Charsets.UTF_8)) }
+                        ?: error("No output stream")
+                }
+            }.isSuccess
+            report(if (ok) "Backup saved." else "The backup couldn't be written there. Try another place.")
+        }
+    }
+
+    private fun restoreFrom(uri: Uri, report: (String) -> Unit) {
+        lifecycleScope.launch {
+            val text = runCatching {
+                withContext(Dispatchers.IO) {
+                    contentResolver.openInputStream(uri)?.use { input ->
+                        val bytes = input.readNBytesCompat(MAX_BACKUP_BYTES + 1)
+                        if (bytes.size > MAX_BACKUP_BYTES) null else bytes.toString(Charsets.UTF_8)
+                    }
+                }
+            }.getOrNull()
+            val ok = text != null && viewModel.restore(text)
+            report(if (ok) "Backup restored." else "That file isn't a MEMENTO backup, so nothing changed.")
+        }
+    }
+
+    private companion object {
+        /** A real backup is a few kilobytes; anything far larger is not one. */
+        const val MAX_BACKUP_BYTES = 256 * 1024
+    }
+}
+
+/** Reads at most [limit] bytes (InputStream.readNBytes needs API 33). */
+private fun java.io.InputStream.readNBytesCompat(limit: Int): ByteArray {
+    val out = java.io.ByteArrayOutputStream()
+    val buffer = ByteArray(8 * 1024)
+    while (out.size() < limit) {
+        val read = read(buffer, 0, minOf(buffer.size, limit - out.size()))
+        if (read < 0) break
+        out.write(buffer, 0, read)
+    }
+    return out.toByteArray()
 }

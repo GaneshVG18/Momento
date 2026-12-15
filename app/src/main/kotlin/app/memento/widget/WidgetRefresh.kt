@@ -6,6 +6,8 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import androidx.glance.appwidget.updateAll
+import app.memento.mementoApp
+import app.memento.notify.Reminders
 import app.memento.core.life.TimeBoundaries
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -54,7 +56,10 @@ object WidgetRefresh {
     private const val REQUEST_CODE = 1001
 }
 
-/** Receives the refresh alarm and the system events after which the widget must be redrawn. */
+/**
+ * Receives the refresh alarm and the system events after which the widget must be redrawn and
+ * reminders rescheduled.
+ */
 class WidgetRefreshReceiver : BroadcastReceiver() {
 
     override fun onReceive(context: Context, intent: Intent) {
@@ -72,7 +77,12 @@ class WidgetRefreshReceiver : BroadcastReceiver() {
         val pending = goAsync()
         scope.launch {
             try {
-                WidgetRefresh.refreshNow(context.applicationContext)
+                val app = context.applicationContext
+                WidgetRefresh.refreshNow(app)
+                // After a reboot, clock change or update, reminder alarms are gone or stale.
+                if (intent.action != WidgetRefresh.ACTION_REFRESH) {
+                    Reminders.rescheduleAll(app, app.mementoApp.settings.current())
+                }
             } finally {
                 pending.finish()
             }

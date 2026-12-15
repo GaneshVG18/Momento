@@ -29,6 +29,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import app.memento.ui.theme.LocalPalette
@@ -182,5 +184,62 @@ fun SwitchRow(
                 uncheckedBorderColor = palette.inkFaint,
             ),
         )
+    }
+}
+
+/** A section title over a hairline, with generous space above. */
+@Composable
+fun SectionHeader(title: String) {
+    Spacer(Modifier.height(48.dp))
+    Label(title, Modifier.semantics { heading() })
+    Spacer(Modifier.height(12.dp))
+    Rule()
+    Spacer(Modifier.height(16.dp))
+}
+
+/** A label on the left, its value on the right. */
+@Composable
+fun ValueRow(label: String, value: String) {
+    val palette = LocalPalette.current
+    Row(Modifier.fillMaxWidth().padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(label, style = MementoType.body, color = palette.inkMuted, modifier = Modifier.weight(1f))
+        Text(value, style = MementoType.body, color = palette.ink)
+    }
+}
+
+/** The back control and the large screen title shared by every inner screen. */
+@Composable
+fun ScreenHeader(title: String, onBack: () -> Unit) {
+    val palette = LocalPalette.current
+    Row(Modifier.fillMaxWidth().heightIn(min = 56.dp), verticalAlignment = Alignment.CenterVertically) {
+        Box(
+            Modifier.heightIn(min = 48.dp).clickable(role = Role.Button, onClick = onBack),
+            contentAlignment = Alignment.Center,
+        ) {
+            Label("← Back", color = palette.ink)
+        }
+    }
+    Spacer(Modifier.height(24.dp))
+    Text(title, style = MementoType.display, color = palette.ink, modifier = Modifier.semantics { heading() })
+}
+
+/** A row that opens another screen: title, optional detail, and an arrow. */
+@Composable
+fun NavRow(title: String, onClick: () -> Unit, detail: String? = null) {
+    val palette = LocalPalette.current
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .heightIn(min = 56.dp)
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MementoType.body, color = palette.ink)
+            if (detail != null) Text(detail, style = MementoType.bodySmall, color = palette.inkMuted)
+        }
+        Text("→", style = MementoType.body, color = palette.inkMuted)
     }
 }

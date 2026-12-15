@@ -3,7 +3,11 @@ package app.memento
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import app.memento.core.messages.MessageLibrary
+import app.memento.core.schedule.QuietHours
 import app.memento.core.settings.ThemeMode
+import app.memento.ui.lines.LinesScreen
+import app.memento.ui.reminders.RemindersScreen
 import app.memento.ui.home.HomeScreen
 import app.memento.ui.onboarding.OnboardingScreen
 import app.memento.ui.onboarding.OnboardingStep
@@ -77,5 +81,32 @@ class ScreenshotTest {
             }
         }
         shot("06_settings_dark")
+    }
+
+    @Test
+    fun remindersLight() {
+        compose.setContent {
+            MementoTheme(ThemeMode.LIGHT) {
+                RemindersScreen(
+                    settings = Fixtures.settings().copy(
+                        notificationsEnabled = true,
+                        quietHours = QuietHours(enabled = true),
+                    ),
+                    onBack = {},
+                    onUpdate = {},
+                    onSample = {},
+                )
+            }
+        }
+        shot("07_reminders_light")
+    }
+
+    @Test
+    fun linesDark() {
+        val saved = MessageLibrary.all.take(3).map { it.id }.toSet()
+        compose.setContent {
+            MementoTheme(ThemeMode.DARK) { LinesScreen(favourites = saved, onBack = {}, onToggle = {}) }
+        }
+        shot("08_lines_dark")
     }
 }

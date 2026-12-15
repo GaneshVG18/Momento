@@ -5,7 +5,10 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import app.memento.core.life.LifeConfig
 import app.memento.core.settings.MementoSettings
+import app.memento.core.settings.SettingsCodec
+import app.memento.core.schedule.ReminderKind
 import app.memento.mementoApp
+import app.memento.notify.Reminders
 import app.memento.widget.WidgetRefresh
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -15,6 +18,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.temporal.ChronoUnit
 
@@ -50,6 +54,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             repo.update(transform)
             WidgetRefresh.refreshNow(getApplication())
+            Reminders.rescheduleAll(getApplication(), repo.current())
         }
     }
 
@@ -57,6 +62,30 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch {
             repo.reset()
             WidgetRefresh.refreshNow(getApplication())
+            Reminders.rescheduleAll(getApplication(), repo.current())
+            for (kind in ReminderKind.entries) Reminders.cancel(getApplication(), kind)
         }
+    }
+
+    /** Shows today's line for a kind right now, so the person can see what a reminder looks like. */
+    fun sendSample(kind: ReminderKind) {
+        viewModelScope.launch {
+            val settings = repo.current()
+            Reminders.post(getApplication(), settings, kind, Reminders.messageFor(settings, kind, LocalDate.now()))
+        }
+    }
+
+    /** The backup file's text: the same versioned JSON the app stores internally. */
+    suspend fun exportText(): String = SettingsCodec.encode(repo.current())
+
+    /** Replaces the settings with a backup's. Returns false, changing nothing, if it isn't one. */
+    suspend fun restore(text: String): Boolean {
+        val salt = repo.current().installSalt
+        val result = SettingsCodec.decode(text, fallbackSalt = salt)
+        if (result !is SettingsCodec.DecodeResult.Ok) return false
+        repo.update { result.settings }
+        WidgetRefresh.refreshNow(getApplication())
+        Reminders.rescheduleAll(getApplication(), repo.current())
+        return true
     }
 }
