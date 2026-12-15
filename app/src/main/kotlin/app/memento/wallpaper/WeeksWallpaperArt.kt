@@ -135,7 +135,7 @@ object WeeksWallpaperArt {
             }
         }
 
-        // One quiet line under the grid: which week this is, and how far along.
+        // One quiet line under the grid: weeks lived, and how far along.
         val text = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             typeface = mono ?: Typeface.MONOSPACE
             textSize = width * 0.026f
@@ -143,9 +143,9 @@ object WeeksWallpaperArt {
             color = pal.inkMuted.toArgb()
         }
         val baseline = rowTop(rows - 1) + p + captionRoom * 0.72f
-        val week = if (grid.currentIndex >= 0) grid.currentIndex + 1 else grid.totalCells
+        // Same count as the home screen's "Weeks lived", so the two never disagree.
         canvas.drawText(
-            "WEEK ${LifeFormat.grouped(week.toLong())} OF ${LifeFormat.grouped(grid.totalCells.toLong())}",
+            "${LifeFormat.grouped(frame.snapshot.elapsedWeeks)} WEEKS LIVED",
             left + p * 0.2f,
             baseline,
             text,
