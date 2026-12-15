@@ -73,7 +73,8 @@ fun LifeGridView(
         ) {
             val gutter = GUTTER.toPx()
             val p = (size.width - gutter) / perRow
-            val r = p * GRID_FILL / 2f
+            // A year of weeks packs 52 dots to a row: finer dots keep that field light, not a slab.
+            val r = p * (if (perRow >= 52) WEEK_FILL else GRID_FILL) / 2f
             for (row in 0 until rows step decadeRows) {
                 val age = row * yearsPerRow
                 val y = (row + (row / decadeRows) * (if (decadeRows > 1) DECADE_GAP else 0f)) * p
@@ -108,6 +109,8 @@ private const val DECADE_GAP = 0.9f
 
 /** Grid dots are finer than type dots, so the field reads light. */
 private const val GRID_FILL = 0.64f
+private const val WEEK_FILL = 0.5f
+private const val BAR_FILL = 0.74f
 
 /** Cells per drawn row: a year of weeks, two years of months, a decade of years. */
 fun displayColumns(g: Granularity): Int = when (g) {
@@ -127,7 +130,7 @@ fun DotProgressBar(
     val filled = (fraction.coerceIn(0.0, 1.0) * total).toInt().coerceAtMost(total)
     Canvas(modifier.fillMaxWidth().height(8.dp)) {
         val p = size.width / total
-        val r = minOf(p * DOT_FILL / 2f, size.height / 2f)
+        val r = minOf(p * BAR_FILL / 2f, size.height / 2f)
         for (i in 0 until total) {
             val c = Offset(i * p + p / 2f, size.height / 2f)
             val color = when {

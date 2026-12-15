@@ -57,6 +57,14 @@ import app.memento.ui.dots.DotMatrixText
 import app.memento.ui.theme.LocalPalette
 import app.memento.ui.theme.MementoType
 import java.time.LocalDate
+import app.memento.ui.theme.LocalMotion
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.foundation.Canvas
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.animation.core.LinearOutSlowInEasing
+import androidx.compose.animation.core.Animatable
 
 enum class OnboardingStep { WELCOME, BIRTH, HORIZON }
 
@@ -162,7 +170,12 @@ private fun Welcome(onBegin: () -> Unit) {
             )
             Spacer(Modifier.height(16.dp))
             Label("A count, not a countdown")
-            Spacer(Modifier.height(48.dp))
+            Spacer(Modifier.height(40.dp))
+            Spacer(Modifier.weight(1f))
+            YearField(Modifier.fillMaxWidth())
+            Spacer(Modifier.height(12.dp))
+            Label("Eighty years, a dot for each", color = palette.inkFaint)
+            Spacer(Modifier.height(40.dp))
             Spacer(Modifier.weight(1f))
             Text("You are alive.", style = MementoType.display, color = palette.ink, modifier = Modifier.semantics { heading() })
             Spacer(Modifier.height(16.dp))
@@ -176,6 +189,37 @@ private fun Welcome(onBegin: () -> Unit) {
             Spacer(Modifier.height(32.dp))
             MementoButton("Begin", onBegin, Modifier.fillMaxWidth())
             Spacer(Modifier.height(24.dp))
+        }
+    }
+}
+
+/**
+ * Eighty quiet dots, twenty to a row with a pause at each decade: the shape of a life before
+ * it has a date. The dots fade in one after another when motion is on.
+ */
+@Composable
+private fun YearField(modifier: Modifier) {
+    val palette = LocalPalette.current
+    val animate = LocalMotion.current
+    val progress = remember { Animatable(if (animate) 0f else 1f) }
+    if (animate) {
+        LaunchedEffect(Unit) { progress.animateTo(1f, tween(durationMillis = 1600, delayMillis = 500, easing = LinearOutSlowInEasing)) }
+    }
+    BoxWithConstraints(modifier) {
+        val columns = 20
+        val pitch = maxWidth / (columns + 0.9f)
+        Canvas(Modifier.fillMaxWidth().height(pitch * 4).clearAndSetSemantics { }) {
+            val p = size.width / (columns + 0.9f)
+            val r = p * 0.5f / 2f
+            val shown = progress.value * 80f
+            for (i in 0 until 80) {
+                val col = i % columns
+                val row = i / columns
+                val cx = (col + if (col >= 10) 0.9f else 0f) * p + p / 2f
+                val cy = row * p + p / 2f
+                val a = (shown - i).coerceIn(0f, 1f)
+                if (a > 0f) drawCircle(palette.ink, r, Offset(cx, cy), alpha = a * 0.22f)
+            }
         }
     }
 }

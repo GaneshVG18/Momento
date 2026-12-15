@@ -20,6 +20,7 @@ import kotlin.math.sqrt
 object DotBitmaps {
 
     private const val FILL = 0.74f
+    private const val HERO_FILL = 0.86f
 
     /** Keeps each bitmap well under the widget size limits on any phone. */
     private const val MAX_PIXELS = 900_000
@@ -27,10 +28,10 @@ object DotBitmaps {
     const val FAINT_ALPHA = 44
 
     /** The decimal of the hero figure. */
-    const val DIM_ALPHA = 105
+    const val DIM_ALPHA = 140
 
     /** Unlit cells around the hero figure. */
-    const val GHOST_ALPHA = 22
+    const val GHOST_ALPHA = 18
 
     /** Grid dots are a little finer than type dots, so thousands of them read as a field. */
     private const val GRID_FILL = 0.62f
@@ -74,7 +75,8 @@ object DotBitmaps {
         )
         val canvas = Canvas(bmp)
         val lit = HashSet<Long>()
-        val r = p * FILL / 2f
+        // The hero's dots nearly touch, so strokes read as lines, not as a scatter of points.
+        val r = p * HERO_FILL / 2f
         val ink = whitePaint(255)
         val dim = whitePaint(DIM_ALPHA)
         for (d in layout.dots) {
@@ -84,7 +86,7 @@ object DotBitmaps {
         val ghost = whitePaint(GHOST_ALPHA)
         for (c in 0 until layout.columns) for (row in 0 until layout.rows) {
             if ((c.toLong() shl 8 or row.toLong()) !in lit) {
-                canvas.drawCircle(c * p + p / 2f, row * p + p / 2f, r * 0.42f, ghost)
+                canvas.drawCircle(c * p + p / 2f, row * p + p / 2f, r * 0.30f, ghost)
             }
         }
         return bmp

@@ -19,7 +19,7 @@ import app.memento.core.dots.DotFont
 import app.memento.ui.theme.LocalMotion
 
 /** Share of a cell that the dot fills. The rest is the gap that makes it read as dots. */
-const val DOT_FILL = 0.74f
+const val DOT_FILL = 0.84f
 
 /**
  * Text drawn in MEMENTO's dot-matrix font. [pitch] is the distance between dot centres.
@@ -79,7 +79,7 @@ fun dotTextWidth(text: String, pitch: Dp): Dp = pitch * DotFont.layout(text).col
 val DefaultHeroPitch = 6.dp
 
 /** Unlit cells are drawn smaller so the lit figure reads first. */
-private const val GHOST_SCALE = 0.42f
+private const val GHOST_SCALE = 0.30f
 
 /** Columns over which the reveal fades in. */
 private const val SWEEP = 4f

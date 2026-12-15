@@ -175,6 +175,9 @@ private fun lineHeight(sizeSp: Float, factor: Float = 1.2f): Dp =
 
 private const val CAPS_SP = 9f
 
+/** Room round the life grid for the ring that marks the current cell. */
+private val GRID_INSET = 4.dp
+
 /** Secondary words: the ink at 62%, like the app's muted text. */
 private const val MUTED_ALPHA = 158
 private const val FIGURE_SP = 13f
@@ -206,7 +209,7 @@ private fun SmallLayout(s: LifeSnapshot, config: LifeConfig, colors: WidgetColor
 private fun TallLayout(s: LifeSnapshot, config: LifeConfig, g: Granularity, colors: WidgetColors, inner: DpSize) {
     val pitch = heroPitch(s, inner.width, 6.dp)
     val fixed = lineHeight(CAPS_SP) + 16.dp + pitch * 7 + 8.dp + lineHeight(CAPS_SP) + 14.dp + 1.dp + 10.dp +
-        statHeight() + 10.dp + 1.dp + 14.dp + lineHeight(CAPS_SP) + 8.dp
+        lineHeight(FIGURE_SP) * 2 + 6.dp + 10.dp + 1.dp + 14.dp + lineHeight(CAPS_SP) + 8.dp
     Column(GlanceModifier.fillMaxSize()) {
         // Glance keeps at most ten children per row or column, so the parts are grouped.
         Column {
@@ -220,10 +223,10 @@ private fun TallLayout(s: LifeSnapshot, config: LifeConfig, g: Granularity, colo
         Column(GlanceModifier.fillMaxWidth()) {
             Rule(colors)
             Spacer(GlanceModifier.height(10.dp))
-            Row(GlanceModifier.fillMaxWidth()) {
-                Stat("Age", LifeFormat.ageShort(s.age), colors, inner.width / 2, GlanceModifier.defaultWeight())
-                Stat(daysLabel(s), daysValue(s), colors, inner.width / 2, GlanceModifier.defaultWeight())
-            }
+            // A narrow column reads better as a ledger: label left, figure right.
+            StatLine("Age", LifeFormat.ageShort(s.age), colors, inner.width)
+            Spacer(GlanceModifier.height(6.dp))
+            StatLine(daysLabel(s), daysValue(s), colors, inner.width)
             Spacer(GlanceModifier.height(10.dp))
             Rule(colors)
         }
@@ -375,6 +378,15 @@ private fun Rule(colors: WidgetColors) {
 private fun statHeight(): Dp = lineHeight(CAPS_SP) + 4.dp + lineHeight(FIGURE_SP)
 
 @Composable
+private fun StatLine(label: String, value: String, colors: WidgetColors, width: Dp) {
+    Row(GlanceModifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Caps(label, colors, muted = true, maxWidth = width * 0.5f)
+        Spacer(GlanceModifier.defaultWeight())
+        Type(value, WidgetType.Face.MONO_REGULAR, FIGURE_SP, colors.ink, width * 0.5f, alignEnd = true)
+    }
+}
+
+@Composable
 private fun Stat(label: String, value: String, colors: WidgetColors, width: Dp, modifier: GlanceModifier) {
     Column(modifier) {
         Caps(label, colors, muted = true, maxWidth = width - 4.dp)
@@ -464,8 +476,10 @@ internal fun widgetGranularity(s: LifeSnapshot, preferred: Granularity, widthPx:
 @Composable
 private fun LifeBlock(s: LifeSnapshot, preferred: Granularity, colors: WidgetColors, width: Dp, height: Dp) {
     val density = LocalContext.current.resources.displayMetrics.density
-    val gridHeight = height - lineHeight(CAPS_SP) - 8.dp
-    val wPx = width.value * density
+    // The grid sits inset a little, so the ring round the current cell is never cut at the edge.
+    val gridHeight = height - lineHeight(CAPS_SP) - 8.dp - GRID_INSET * 2
+    val inset = GRID_INSET.value * density
+    val wPx = width.value * density - inset * 2
     val hPx = gridHeight.value * density
     val g = remember(s, preferred, wPx, hPx) { widgetGranularity(s, preferred, wPx, hPx, density) }
     val grid = remember(s, g) { LifeGrid.of(s, g) }
@@ -474,9 +488,9 @@ private fun LifeBlock(s: LifeSnapshot, preferred: Granularity, colors: WidgetCol
         Row(GlanceModifier.fillMaxWidth()) {
             Caps(
                 when (g) {
-                    Granularity.WEEKS -> "Life in weeks"
-                    Granularity.MONTHS -> "Life in months"
-                    Granularity.YEARS -> "Life in years"
+                    Granularity.WEEKS -> if (width < 170.dp) "Weeks" else "Life in weeks"
+                    Granularity.MONTHS -> if (width < 170.dp) "Months" else "Life in months"
+                    Granularity.YEARS -> if (width < 170.dp) "Years" else "Life in years"
                 },
                 colors, muted = true, maxWidth = width / 2,
             )
@@ -484,23 +498,26 @@ private fun LifeBlock(s: LifeSnapshot, preferred: Granularity, colors: WidgetCol
             Caps("${s.age.years} / $years", colors, muted = true, maxWidth = width / 2)
         }
         Spacer(GlanceModifier.height(8.dp))
+        val outer = width
         val layers = remember(grid, wPx, hPx) { DotBitmaps.lifeGrid(grid, wPx.toInt(), hPx.toInt()) }
         val w = (layers.widthPx / density).dp
         val h = (layers.heightPx / density).dp
-        Box(GlanceModifier.size(w, h).semantics { contentDescription = "Life grid, ${grid.completedCells} of ${grid.totalCells} lived" }) {
-            Image(
-                ImageProvider(layers.base),
-                contentDescription = null,
-                colorFilter = ColorFilter.tint(colors.ink),
-                contentScale = ContentScale.Fit,
-                modifier = GlanceModifier.size(w, h),
-            )
+        Box(GlanceModifier.size(outer, h + GRID_INSET * 2).semantics { contentDescription = "Life grid, ${grid.completedCells} of ${grid.totalCells} lived" }) {
+            Box(GlanceModifier.padding(start = GRID_INSET, top = GRID_INSET)) {
+                Image(
+                    ImageProvider(layers.base),
+                    contentDescription = null,
+                    colorFilter = ColorFilter.tint(colors.ink),
+                    contentScale = ContentScale.Fit,
+                    modifier = GlanceModifier.size(w, h),
+                )
+            }
             if (layers.nowX >= 0f) {
-                val markPx = (layers.pitch * 2.6f).coerceAtLeast(6f * density)
+                val markPx = (layers.pitch * 2.1f).coerceAtLeast(6f * density)
                 val mark = remember(markPx, layers.pitch) { DotBitmaps.nowMark(markPx.toInt(), layers.pitch * 0.8f) }
-                val left = ((layers.nowX - mark.width / 2f) / density).coerceAtLeast(0f).dp
-                val top = ((layers.nowY - mark.height / 2f) / density).coerceAtLeast(0f).dp
-                Box(GlanceModifier.size(w, h).padding(start = left, top = top)) {
+                val left = ((layers.nowX + inset - mark.width / 2f) / density).coerceAtLeast(0f).dp
+                val top = ((layers.nowY + inset - mark.height / 2f) / density).coerceAtLeast(0f).dp
+                Box(GlanceModifier.size(outer, h + GRID_INSET * 2).padding(start = left, top = top)) {
                     Image(
                         ImageProvider(mark),
                         contentDescription = null,
