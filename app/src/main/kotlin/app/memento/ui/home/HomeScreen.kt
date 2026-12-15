@@ -99,7 +99,7 @@ fun HomeScreen(
                 text = percent,
                 pitch = 9.dp,
                 color = palette.ink,
-                ghost = palette.rule,
+                ghost = palette.ink.copy(alpha = 0.08f),
                 contentDescription = "$percent percent of your $horizonText lived",
             )
             Spacer(Modifier.width(8.dp))

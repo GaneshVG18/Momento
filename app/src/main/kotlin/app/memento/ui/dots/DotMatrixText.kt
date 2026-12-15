@@ -40,7 +40,7 @@ fun DotMatrixText(
         val r = p * DOT_FILL / 2f
         if (ghost != null) {
             for (c in 0 until layout.columns) for (row in 0 until layout.rows) {
-                if ((c to row) !in lit) drawCircle(ghost, r, Offset(c * p + p / 2f, row * p + p / 2f))
+                if ((c to row) !in lit) drawCircle(ghost, r * GHOST_SCALE, Offset(c * p + p / 2f, row * p + p / 2f))
             }
         }
         for (d in layout.dots) drawCircle(color, r, Offset(d.column * p + p / 2f, d.row * p + p / 2f))
@@ -51,3 +51,6 @@ fun DotMatrixText(
 fun dotTextWidth(text: String, pitch: Dp): Dp = pitch * DotFont.layout(text).columns
 
 val DefaultHeroPitch = 6.dp
+
+/** Unlit cells are drawn smaller so the lit figure reads first. */
+private const val GHOST_SCALE = 0.5f

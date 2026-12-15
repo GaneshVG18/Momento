@@ -146,7 +146,7 @@ fun OnboardingScreen(
 private fun Welcome(onBegin: () -> Unit) {
     val palette = LocalPalette.current
     Spacer(Modifier.height(72.dp))
-    DotMatrixText("MEMENTO", pitch = 6.dp, color = palette.ink, ghost = palette.rule)
+    DotMatrixText("MEMENTO", pitch = 6.dp, color = palette.ink, ghost = palette.ink.copy(alpha = 0.08f))
     Spacer(Modifier.height(40.dp))
     Text("You are alive.", style = MementoType.display, color = palette.ink, modifier = Modifier.semantics { heading() })
     Spacer(Modifier.height(16.dp))
