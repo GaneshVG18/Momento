@@ -54,6 +54,14 @@ class WidgetLogicTest {
     }
 
     @Test
+    fun yearsGridPutsTwentyYearsToARowInAWideShortBox() {
+        val grid = LifeGrid.of(LifeCalculator.snapshot(Fixtures.config, Fixtures.today), Granularity.YEARS)
+        val fit = DotBitmaps.lifeFit(grid, 894f, 180f)
+        assertEquals(20, fit.yearsPerRow)
+        assertEquals(1, fit.columnGaps)
+    }
+
+    @Test
     fun heroBitmapMatchesTheDotGrid() {
         val bmp = DotBitmaps.hero("34.2", 2, 10f)
         assertEquals(70, bmp.height)

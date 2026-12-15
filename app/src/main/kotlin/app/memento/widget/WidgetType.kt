@@ -49,6 +49,7 @@ object WidgetType {
      * @param maxWidthPx the line width; single lines shrink to fit their words
      * @param trackingEm letter spacing, in ems
      * @param lineHeight line height as a multiple of the type size
+     * @param alpha strength of the ink. Baked into the bitmap because widget tints drop alpha.
      */
     fun render(
         context: Context,
@@ -60,9 +61,11 @@ object WidgetType {
         trackingEm: Float = 0f,
         lineHeight: Float = 1.3f,
         alignEnd: Boolean = false,
+        alpha: Int = 255,
     ): Bitmap {
         val paint = TextPaint(TextPaint.ANTI_ALIAS_FLAG or TextPaint.SUBPIXEL_TEXT_FLAG).apply {
             color = Color.WHITE
+            this.alpha = alpha
             typeface = typeface(context, face)
             textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, sizeSp, context.resources.displayMetrics)
             letterSpacing = trackingEm

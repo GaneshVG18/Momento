@@ -170,10 +170,13 @@ internal fun WidgetBody(settings: MementoSettings, now: LocalDateTime) {
 
 /** Height of one line of type at [sizeSp], following the phone's font size. */
 @Composable
-private fun lineHeight(sizeSp: Float, factor: Float = 1.3f): Dp =
+private fun lineHeight(sizeSp: Float, factor: Float = 1.2f): Dp =
     (sizeSp * factor * LocalContext.current.resources.configuration.fontScale).dp
 
 private const val CAPS_SP = 9f
+
+/** Secondary words: the ink at 62%, like the app's muted text. */
+private const val MUTED_ALPHA = 158
 private const val FIGURE_SP = 13f
 private const val LINE_SP = 13f
 
@@ -193,7 +196,7 @@ private fun SmallLayout(s: LifeSnapshot, config: LifeConfig, colors: WidgetColor
         Spacer(GlanceModifier.defaultWeight())
         Hero(s, colors, maxWidth = inner.width, maxPitch = 6.dp)
         Spacer(GlanceModifier.height(8.dp))
-        Caps(caption(config, s), colors.muted, inner.width)
+        Caps(caption(config, s), colors, muted = true, maxWidth = inner.width)
         Spacer(GlanceModifier.height(12.dp))
         Bar(s, colors, inner.width, total = 20)
     }
@@ -211,7 +214,7 @@ private fun TallLayout(s: LifeSnapshot, config: LifeConfig, g: Granularity, colo
             Spacer(GlanceModifier.height(16.dp))
             Hero(s, colors, maxWidth = inner.width, maxPitch = 6.dp)
             Spacer(GlanceModifier.height(8.dp))
-            Caps(caption(config, s), colors.muted, inner.width)
+            Caps(caption(config, s), colors, muted = true, maxWidth = inner.width)
         }
         Spacer(GlanceModifier.height(14.dp))
         Column(GlanceModifier.fillMaxWidth()) {
@@ -244,13 +247,13 @@ private fun MediumLayout(s: LifeSnapshot, config: LifeConfig, colors: WidgetColo
             Column {
                 Hero(s, colors, maxWidth = inner.width * 0.6f, maxPitch = 6.dp)
                 Spacer(GlanceModifier.height(8.dp))
-                Caps(caption(config, s), colors.muted, inner.width * 0.6f)
+                Caps(caption(config, s), colors, muted = true, maxWidth = inner.width * 0.6f)
             }
             Spacer(GlanceModifier.defaultWeight())
             Column(horizontalAlignment = Alignment.End) {
                 Type(daysValue(s), WidgetType.Face.MONO_REGULAR, 17f, colors.ink, inner.width * 0.38f, alignEnd = false)
                 Spacer(GlanceModifier.height(3.dp))
-                Caps(daysLabel(s), colors.muted, inner.width * 0.38f)
+                Caps(daysLabel(s), colors, muted = true, maxWidth = inner.width * 0.38f)
             }
         }
         Spacer(GlanceModifier.height(12.dp))
@@ -273,7 +276,7 @@ private fun LargeLayout(
     date: String,
 ) {
     val pitch = heroPitch(s, inner.width * 0.7f, 7.dp)
-    val messageHeight = lineHeight(LINE_SP, 1.35f) * 2
+    val messageHeight = measuredHeight(message, WidgetType.Face.LIGHT, LINE_SP, inner.width, maxLines = 2)
     val fixed = lineHeight(CAPS_SP) + 18.dp + pitch * 7 + 8.dp + lineHeight(CAPS_SP) + 14.dp + 1.dp + 10.dp +
         statHeight() + 10.dp + 1.dp + 14.dp + lineHeight(CAPS_SP) + 8.dp + 14.dp + messageHeight
     Column(GlanceModifier.fillMaxSize()) {
@@ -282,7 +285,7 @@ private fun LargeLayout(
             Spacer(GlanceModifier.height(18.dp))
             Hero(s, colors, maxWidth = inner.width * 0.7f, maxPitch = 7.dp)
             Spacer(GlanceModifier.height(8.dp))
-            Caps(caption(config, s), colors.muted, inner.width)
+            Caps(caption(config, s), colors, muted = true, maxWidth = inner.width)
         }
         Spacer(GlanceModifier.height(14.dp))
         Column(GlanceModifier.fillMaxWidth()) {
@@ -312,6 +315,19 @@ private fun LargeLayout(
     }
 }
 
+/** How tall [text] sets at [maxWidth], so the grid can take exactly the space that is left. */
+@Composable
+private fun measuredHeight(text: String, face: WidgetType.Face, sizeSp: Float, maxWidth: Dp, maxLines: Int): Dp {
+    val context = LocalContext.current
+    val density = context.resources.displayMetrics.density
+    val fontScale = context.resources.configuration.fontScale
+    val widthPx = (maxWidth.value * density).toInt()
+    val px = remember(text, face, sizeSp, widthPx, maxLines, fontScale) {
+        WidgetType.render(context, text, face, sizeSp, widthPx, maxLines, lineHeight = 1.35f).height
+    }
+    return (px / density).dp
+}
+
 /** Words set in the app's own fonts, as a tinted bitmap. */
 @Composable
 private fun Type(
@@ -324,13 +340,17 @@ private fun Type(
     tracking: Float = 0f,
     alignEnd: Boolean = false,
     description: String? = text,
+    muted: Boolean = false,
 ) {
     val context = LocalContext.current
     val density = context.resources.displayMetrics.density
     val fontScale = context.resources.configuration.fontScale
     val widthPx = (maxWidth.value * density).toInt()
-    val bmp = remember(text, face, sizeSp, widthPx, maxLines, tracking, alignEnd, fontScale) {
-        WidgetType.render(context, text, face, sizeSp, widthPx, maxLines, tracking, lineHeight = 1.35f, alignEnd = alignEnd)
+    val bmp = remember(text, face, sizeSp, widthPx, maxLines, tracking, alignEnd, fontScale, muted) {
+        WidgetType.render(
+            context, text, face, sizeSp, widthPx, maxLines, tracking,
+            lineHeight = 1.35f, alignEnd = alignEnd, alpha = if (muted) MUTED_ALPHA else 255,
+        )
     }
     Image(
         ImageProvider(bmp),
@@ -342,8 +362,8 @@ private fun Type(
 
 /** Uppercase, tracked mono: the label voice of the app. */
 @Composable
-private fun Caps(text: String, color: ColorProvider, maxWidth: Dp, sizeSp: Float = CAPS_SP) {
-    Type(text.uppercase(), WidgetType.Face.MONO, sizeSp, color, maxWidth, tracking = 0.14f, description = text)
+private fun Caps(text: String, colors: WidgetColors, muted: Boolean = false, maxWidth: Dp) {
+    Type(text.uppercase(), WidgetType.Face.MONO, CAPS_SP, colors.ink, maxWidth, tracking = 0.14f, description = text, muted = muted)
 }
 
 @Composable
@@ -357,7 +377,7 @@ private fun statHeight(): Dp = lineHeight(CAPS_SP) + 4.dp + lineHeight(FIGURE_SP
 @Composable
 private fun Stat(label: String, value: String, colors: WidgetColors, width: Dp, modifier: GlanceModifier) {
     Column(modifier) {
-        Caps(label, colors.muted, width - 4.dp)
+        Caps(label, colors, muted = true, maxWidth = width - 4.dp)
         Spacer(GlanceModifier.height(4.dp))
         Type(value, WidgetType.Face.MONO_REGULAR, FIGURE_SP, colors.ink, width - 4.dp)
     }
@@ -374,10 +394,10 @@ private fun Header(colors: WidgetColors, width: Dp, date: String?) {
             modifier = GlanceModifier.size(6.dp, 6.dp),
         )
         Spacer(GlanceModifier.width(7.dp))
-        Caps("Memento", colors.ink, width / 2)
+        Caps("Memento", colors, maxWidth = width / 2)
         if (date != null) {
             Spacer(GlanceModifier.defaultWeight())
-            Caps(date, colors.muted, width / 2)
+            Caps(date, colors, muted = true, maxWidth = width / 2)
         }
     }
 }
@@ -405,7 +425,7 @@ private fun Hero(s: LifeSnapshot, colors: WidgetColors, maxWidth: Dp, maxPitch: 
             modifier = GlanceModifier.size((bmp.width / density).dp, (bmp.height / density).dp),
         )
         Spacer(GlanceModifier.width(pitch * 0.8f))
-        Type("%", WidgetType.Face.MONO_REGULAR, (pitch.value * 2f).coerceIn(10f, 15f), colors.muted, pitch * 3, description = null)
+        Type("%", WidgetType.Face.MONO_REGULAR, (pitch.value * 2f).coerceIn(10f, 15f), colors.ink, pitch * 3, description = null, muted = true)
     }
 }
 
@@ -458,10 +478,10 @@ private fun LifeBlock(s: LifeSnapshot, preferred: Granularity, colors: WidgetCol
                     Granularity.MONTHS -> "Life in months"
                     Granularity.YEARS -> "Life in years"
                 },
-                colors.muted, width / 2,
+                colors, muted = true, maxWidth = width / 2,
             )
             Spacer(GlanceModifier.defaultWeight())
-            Caps("${s.age.years} / $years", colors.muted, width / 2)
+            Caps("${s.age.years} / $years", colors, muted = true, maxWidth = width / 2)
         }
         Spacer(GlanceModifier.height(8.dp))
         val layers = remember(grid, wPx, hPx) { DotBitmaps.lifeGrid(grid, wPx.toInt(), hPx.toInt()) }
