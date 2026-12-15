@@ -40,12 +40,27 @@ jobs:
           set -o pipefail
           ./gradlew --no-daemon :core:test 2>&1 | tee build-core-tests.log
 
+      # Robolectric downloads an Android runtime jar on first use; keep it between runs.
+      - name: Cache Robolectric runtime
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: robolectric-${{ hashFiles('buildSrc/**') }}
+          restore-keys: robolectric-
+
       - name: App tests and screenshots
         id: apptests
         continue-on-error: true
         run: |
           set -o pipefail
-          ./gradlew --no-daemon :app:recordRoborazziDebug 2>&1 | tee build-app-tests.log
+          # That download sometimes fails on the runner's network, so try up to three times.
+          for attempt in 1 2 3; do
+            if ./gradlew --no-daemon :app:recordRoborazziDebug 2>&1 | tee build-app-tests.log; then exit 0; fi
+            grep -q "MavenArtifactFetcher" build-app-tests.log || exit 1
+            echo "Robolectric runtime download failed, retrying ($attempt)"
+            sleep 20
+          done
+          exit 1
 
       # Results go to the build-output branch so they can be read with plain git.
       - name: Publish outputs
