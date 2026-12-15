@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">MEMENTO</string>
+    <string name="widget_small_label">MEMENTO · small</string>
+    <string name="widget_medium_label">MEMENTO · medium</string>
+    <string name="widget_large_label">MEMENTO · weeks</string>
+    <string name="widget_small_description">How much of your horizon you have lived, at a glance.</string>
+    <string name="widget_medium_description">Your age, the days ahead and a line for today.</string>
+    <string name="widget_large_description">Your life in weeks, with a line for today.</string>
+</resources>
