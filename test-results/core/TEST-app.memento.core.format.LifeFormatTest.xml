@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.memento.core.format.LifeFormatTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-15T12:47:33.761Z" hostname="runnervm5g69j" time="0.067">
+  <properties/>
+  <testcase name="groupingFollowsLocale" classname="app.memento.core.format.LifeFormatTest" time="0.057"/>
+  <testcase name="percentHasOneDecimalAndNeverRoundsUpToHundred" classname="app.memento.core.format.LifeFormatTest" time="0.003"/>
+  <testcase name="ageForms" classname="app.memento.core.format.LifeFormatTest" time="0.006"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,4 @@
+commit=3cbc438a07bafe0d284f90c7d30f2ff60bd1e604
+assemble=success
+core_tests=success
+app_tests=success

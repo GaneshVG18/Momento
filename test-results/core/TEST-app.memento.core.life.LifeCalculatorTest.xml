@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.memento.core.life.LifeCalculatorTest" tests="13" skipped="0" failures="0" errors="0" timestamp="2026-12-15T12:47:33.833Z" hostname="runnervm5g69j" time="0.034">
+  <properties/>
+  <testcase name="leap day birthday turns a year older on 1 March in common years" classname="app.memento.core.life.LifeCalculatorTest" time="0.007"/>
+  <testcase name="percentage is floored to one decimal" classname="app.memento.core.life.LifeCalculatorTest" time="0.0"/>
+  <testcase name="remaining plus elapsed equals total while the horizon is ahead" classname="app.memento.core.life.LifeCalculatorTest" time="0.015"/>
+  <testcase name="percentage never rounds up to 100 while time remains" classname="app.memento.core.life.LifeCalculatorTest" time="0.0"/>
+  <testcase name="elapsed days count leap days exactly" classname="app.memento.core.life.LifeCalculatorTest" time="0.0"/>
+  <testcase name="leap day birthday horizon lands on 28 February" classname="app.memento.core.life.LifeCalculatorTest" time="0.004"/>
+  <testcase name="state reports missing and invalid configuration" classname="app.memento.core.life.LifeCalculatorTest" time="0.002"/>
+  <testcase name="age changes exactly on the birthday, not the day before" classname="app.memento.core.life.LifeCalculatorTest" time="0.0"/>
+  <testcase name="day of birth is day zero" classname="app.memento.core.life.LifeCalculatorTest" time="0.0"/>
+  <testcase name="snapshot refuses an invalid configuration" classname="app.memento.core.life.LifeCalculatorTest" time="0.0"/>
+  <testcase name="months and weeks are complete units" classname="app.memento.core.life.LifeCalculatorTest" time="0.0"/>
+  <testcase name="on and past the horizon" classname="app.memento.core.life.LifeCalculatorTest" time="0.0"/>
+  <testcase name="custom target date replaces lifespan" classname="app.memento.core.life.LifeCalculatorTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

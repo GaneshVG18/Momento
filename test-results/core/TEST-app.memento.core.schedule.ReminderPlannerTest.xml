@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.memento.core.schedule.ReminderPlannerTest" tests="8" skipped="0" failures="0" errors="0" timestamp="2026-12-15T12:47:33.954Z" hostname="runnervm5g69j" time="0.005">
+  <properties/>
+  <testcase name="time zone change reschedules to local wall time" classname="app.memento.core.schedule.ReminderPlannerTest" time="0.001"/>
+  <testcase name="respects selected days" classname="app.memento.core.schedule.ReminderPlannerTest" time="0.0"/>
+  <testcase name="snooze" classname="app.memento.core.schedule.ReminderPlannerTest" time="0.0"/>
+  <testcase name="defaults match the product spec" classname="app.memento.core.schedule.ReminderPlannerTest" time="0.0"/>
+  <testcase name="later today or tomorrow" classname="app.memento.core.schedule.ReminderPlannerTest" time="0.0"/>
+  <testcase name="DST gap moves forward, overlap uses first occurrence" classname="app.memento.core.schedule.ReminderPlannerTest" time="0.001"/>
+  <testcase name="duplicates and stale deliveries are skipped" classname="app.memento.core.schedule.ReminderPlannerTest" time="0.001"/>
+  <testcase name="quiet hours across midnight" classname="app.memento.core.schedule.ReminderPlannerTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

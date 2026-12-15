@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.memento.core.life.LifeGridTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-15T12:47:33.869Z" hostname="runnervm5g69j" time="0.004">
+  <properties/>
+  <testcase name="past cells are those before today" classname="app.memento.core.life.LifeGridTest" time="0.001"/>
+  <testcase name="weeks advance every seven days" classname="app.memento.core.life.LifeGridTest" time="0.0"/>
+  <testcase name="each row starts on a birthday" classname="app.memento.core.life.LifeGridTest" time="0.001"/>
+  <testcase name="an 80 year life is 80 rows of 52 weeks" classname="app.memento.core.life.LifeGridTest" time="0.001"/>
+  <testcase name="custom horizon gives a partial last row" classname="app.memento.core.life.LifeGridTest" time="0.0"/>
+  <testcase name="beyond the horizon every cell is past" classname="app.memento.core.life.LifeGridTest" time="0.0"/>
+  <testcase name="months and years" classname="app.memento.core.life.LifeGridTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

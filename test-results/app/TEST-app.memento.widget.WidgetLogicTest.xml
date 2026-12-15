@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.memento.widget.WidgetLogicTest" tests="7" skipped="0" failures="0" errors="0" timestamp="2026-12-15T12:58:18.800Z" hostname="ip-10-0-138-234" time="0.13">
+  <properties/>
+  <testcase name="heroBitmapMatchesTheDotGrid" classname="app.memento.widget.WidgetLogicTest" time="0.019"/>
+  <testcase name="yearsGridPutsTwentyYearsToARowInAWideShortBox" classname="app.memento.widget.WidgetLogicTest" time="0.017"/>
+  <testcase name="gridBitmapsStayWithinTheBoxAndSizeLimit" classname="app.memento.widget.WidgetLogicTest" time="0.024"/>
+  <testcase name="layoutFollowsSize" classname="app.memento.widget.WidgetLogicTest" time="0.02"/>
+  <testcase name="tooFineAGridFallsBackToACoarserOne" classname="app.memento.widget.WidgetLogicTest" time="0.016"/>
+  <testcase name="gridRowsHoldWholeYearsSoDecadesLineUp" classname="app.memento.widget.WidgetLogicTest" time="0.017"/>
+  <testcase name="textBitmapHasSevenRowsOfDots" classname="app.memento.widget.WidgetLogicTest" time="0.017"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.memento.core.messages.MessageRotationTest" tests="10" skipped="0" failures="0" errors="0" timestamp="2026-12-15T12:47:33.895Z" hostname="runnervm5g69j" time="0.056">
+  <properties/>
+  <testcase name="pool order does not depend on list order" classname="app.memento.core.messages.MessageRotationTest" time="0.005"/>
+  <testcase name="no message repeats on consecutive days, across cycle boundaries too" classname="app.memento.core.messages.MessageRotationTest" time="0.038"/>
+  <testcase name="different installs and surfaces see different orders" classname="app.memento.core.messages.MessageRotationTest" time="0.001"/>
+  <testcase name="every message appears exactly once per cycle" classname="app.memento.core.messages.MessageRotationTest" time="0.001"/>
+  <testcase name="negative day indices work" classname="app.memento.core.messages.MessageRotationTest" time="0.0"/>
+  <testcase name="favourites only uses favourites and falls back when there are none" classname="app.memento.core.messages.MessageRotationTest" time="0.006"/>
+  <testcase name="night after midnight belongs to the previous evening" classname="app.memento.core.messages.MessageRotationTest" time="0.0"/>
+  <testcase name="day parts draw from fitting categories" classname="app.memento.core.messages.MessageRotationTest" time="0.001"/>
+  <testcase name="library ids are unique and texts are short" classname="app.memento.core.messages.MessageRotationTest" time="0.001"/>
+  <testcase name="same day gives the same message" classname="app.memento.core.messages.MessageRotationTest" time="0.0"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

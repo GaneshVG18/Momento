@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.memento.wallpaper.WallpaperScreenshotTest" tests="3" skipped="0" failures="0" errors="0" timestamp="2026-12-15T12:58:18.292Z" hostname="ip-10-0-138-234" time="0.502">
+  <properties/>
+  <testcase name="systemNight" classname="app.memento.wallpaper.WallpaperScreenshotTest" time="0.197"/>
+  <testcase name="black" classname="app.memento.wallpaper.WallpaperScreenshotTest" time="0.149"/>
+  <testcase name="light" classname="app.memento.wallpaper.WallpaperScreenshotTest" time="0.156"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>

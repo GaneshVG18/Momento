@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="app.memento.core.story.StoryTest" tests="9" skipped="0" failures="0" errors="0" timestamp="2026-12-15T12:47:33.989Z" hostname="runnervm5g69j" time="0.012">
+  <properties/>
+  <testcase name="week start and end round trip with the grid's week index" classname="app.memento.core.story.StoryTest" time="0.0"/>
+  <testcase name="writing a week replaces its old line and a blank line removes it" classname="app.memento.core.story.StoryTest" time="0.001"/>
+  <testcase name="the nudge rotates through people who have it on" classname="app.memento.core.story.StoryTest" time="0.001"/>
+  <testcase name="a tap on a months grid opens that month's first week" classname="app.memento.core.story.StoryTest" time="0.0"/>
+  <testcase name="the nudge comes on the next chosen day, never today once its time has passed" classname="app.memento.core.story.StoryTest" time="0.001"/>
+  <testcase name="notes are trimmed, one line, and limited" classname="app.memento.core.story.StoryTest" time="0.0"/>
+  <testcase name="chapters become bands with alternating tones, an open one ends today" classname="app.memento.core.story.StoryTest" time="0.007"/>
+  <testcase name="a note follows its date when the birth date is corrected" classname="app.memento.core.story.StoryTest" time="0.0"/>
+  <testcase name="times together is the years left times how often" classname="app.memento.core.story.StoryTest" time="0.001"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[]]></system-err>
+</testsuite>
