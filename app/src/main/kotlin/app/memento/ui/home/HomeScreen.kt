@@ -22,6 +22,10 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.background
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
@@ -35,6 +39,10 @@ import app.memento.core.life.LifeConfig
 import app.memento.core.life.LifeGrid
 import app.memento.core.life.LifeSnapshot
 import app.memento.core.messages.Message
+import app.memento.core.story.Story
+import app.memento.ui.story.StoryModel
+import app.memento.ui.story.StorySection
+import app.memento.ui.story.WeekSheet
 import app.memento.ui.components.ButtonKind
 import app.memento.ui.components.DotProgressBar
 import app.memento.ui.components.Label
@@ -57,6 +65,7 @@ data class HomeModel(
     val message: Message,
     val isFavourite: Boolean,
     val canPinWidget: Boolean,
+    val story: StoryModel = StoryModel.EMPTY,
 )
 
 @Composable
@@ -65,8 +74,14 @@ fun HomeScreen(
     onOpenSettings: () -> Unit,
     onToggleFavourite: () -> Unit,
     onPinWidget: () -> Unit,
+    onSaveNote: (Int, String) -> Unit = { _, _ -> },
+    onOpenWeeks: () -> Unit = {},
+    onOpenChapters: () -> Unit = {},
+    onOpenPeople: () -> Unit = {},
 ) {
     val palette = LocalPalette.current
+    val story = model.story
+    var sheetWeek by rememberSaveable { mutableStateOf<Int?>(null) }
     val s = model.snapshot
     val horizonText = horizonPhrase(model.config)
     Column(
@@ -162,10 +177,16 @@ fun HomeScreen(
         LifeGridView(
             model.grid,
             description = "Life grid: ${model.grid.completedCells} of ${model.grid.totalCells} " +
-                "${unitName(model.grid.granularity)} lived",
+                "${unitName(model.grid.granularity)} lived. Tap a lived ${unitName(model.grid.granularity).dropLast(1)} to write a line for it.",
+            noted = story.notedCells,
+            bands = story.bands,
+            onCellTap = story.birth?.let { birth ->
+                { cell -> sheetWeek = Story.firstWeekOfCell(birth, cell, model.grid.granularity).coerceIn(0, story.lastWeek) }
+            },
         )
         Spacer(Modifier.height(12.dp))
         Text(gridCaption(model.grid, model.config), style = MementoType.bodySmall, color = palette.inkMuted)
+        if (story.birth != null) StorySection(story, onOpenWeeks, onOpenChapters, onOpenPeople)
 
         if (model.canPinWidget) {
             Spacer(Modifier.height(40.dp))
@@ -174,6 +195,9 @@ fun HomeScreen(
         Spacer(Modifier.height(40.dp))
         Label("Nothing leaves this phone", color = palette.inkFaint)
         Spacer(Modifier.height(32.dp))
+    }
+    sheetWeek?.let { week ->
+        WeekSheet(story, week, onWeekChange = { sheetWeek = it }, onSave = onSaveNote, onDismiss = { sheetWeek = null })
     }
 }
 

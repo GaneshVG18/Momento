@@ -79,5 +79,22 @@
         <receiver
             android:name=".notify.ReminderReceiver"
             android:exported="false" />
+        <receiver
+            android:name=".notify.PeopleNudgeReceiver"
+            android:exported="false" />
+
+        <!-- The weeks live wallpaper. BIND_WALLPAPER only lets Android itself bind to it; it is not a permission MEMENTO asks for. -->
+        <service
+            android:name=".wallpaper.WeeksWallpaperService"
+            android:exported="true"
+            android:label="@string/wallpaper_label"
+            android:permission="android.permission.BIND_WALLPAPER">
+            <intent-filter>
+                <action android:name="android.service.wallpaper.WallpaperService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.service.wallpaper"
+                android:resource="@xml/wallpaper" />
+        </service>
     </application>
 </manifest>

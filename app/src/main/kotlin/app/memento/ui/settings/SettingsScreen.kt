@@ -72,6 +72,10 @@ fun SettingsScreen(
     onReset: () -> Unit,
     onOpenReminders: () -> Unit = {},
     onOpenLines: () -> Unit = {},
+    onOpenChapters: () -> Unit = {},
+    onOpenPeople: () -> Unit = {},
+    onOpenWeeks: () -> Unit = {},
+    onSetWallpaper: () -> Unit = {},
     onExport: (Uri) -> Unit = {},
     onRestore: (Uri) -> Unit = {},
     backupNote: String? = null,
@@ -99,6 +103,25 @@ fun SettingsScreen(
         }
         Spacer(Modifier.height(16.dp))
         MementoButton("Edit", onEditLife, Modifier.fillMaxWidth(), kind = ButtonKind.Secondary)
+
+        SectionHeader("Your story")
+        NavRow(
+            title = "Weeks written",
+            detail = if (settings.weekNotes.isEmpty()) "None yet" else LifeFormat.plural(settings.weekNotes.size, "week"),
+            onClick = onOpenWeeks,
+        )
+        Rule()
+        NavRow(
+            title = "Chapters",
+            detail = if (settings.chapters.isEmpty()) "None yet" else LifeFormat.plural(settings.chapters.size, "chapter"),
+            onClick = onOpenChapters,
+        )
+        Rule()
+        NavRow(
+            title = "Time together",
+            detail = if (settings.people.isEmpty()) "Nobody added yet" else LifeFormat.plural(settings.people.size, "person").replace("persons", "people"),
+            onClick = onOpenPeople,
+        )
 
         SectionHeader("Lines and reminders")
         NavRow(
@@ -156,6 +179,15 @@ fun SettingsScreen(
             color = palette.inkMuted,
         )
 
+        SectionHeader("Wallpaper")
+        Text(
+            "Your weeks as the phone's wallpaper, in the theme above. It draws once when you look and moves on by itself each week, so it costs next to no battery.",
+            style = MementoType.body,
+            color = palette.ink,
+        )
+        Spacer(Modifier.height(16.dp))
+        MementoButton("Set as wallpaper", onSetWallpaper, Modifier.fillMaxWidth(), kind = ButtonKind.Secondary)
+
         SectionHeader("Privacy")
         Text(
             "MEMENTO has no account and no internet permission. Your birth date and settings are stored only on this phone and are never sent anywhere.",
@@ -184,7 +216,7 @@ fun SettingsScreen(
         )
         Spacer(Modifier.height(8.dp))
         Text(
-            backupNote ?: "A backup is one small file with your dates, saved lines and settings. You choose where it goes.",
+            backupNote ?: "A backup is one small file with your dates, written weeks, chapters, people, saved lines and settings. You choose where it goes.",
             style = MementoType.bodySmall,
             color = palette.inkMuted,
         )
@@ -205,7 +237,7 @@ fun SettingsScreen(
         AlertDialog(
             onDismissRequest = { confirmReset = false },
             title = { Text("Erase everything?", style = MementoType.title) },
-            text = { Text("Your birth date, horizon, saved lines and settings will be removed from this phone. This can't be undone.", style = MementoType.body) },
+            text = { Text("Your birth date, horizon, written weeks, chapters, people, saved lines and settings will be removed from this phone. This can't be undone.", style = MementoType.body) },
             confirmButton = {
                 TextButton(onClick = { confirmReset = false; onReset() }) { Label("Erase", color = palette.accent) }
             },

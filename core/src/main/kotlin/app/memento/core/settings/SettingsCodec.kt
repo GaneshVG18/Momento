@@ -5,6 +5,10 @@ import app.memento.core.life.LifeConfig
 import app.memento.core.schedule.QuietHours
 import app.memento.core.schedule.ReminderKind
 import app.memento.core.schedule.ReminderSlot
+import app.memento.core.story.Chapter
+import app.memento.core.story.Frequency
+import app.memento.core.story.Person
+import app.memento.core.story.Story
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalTime
@@ -54,6 +58,16 @@ object SettingsCodec {
             "favourites" to s.favourites.sorted(),
             "widgetFavouritesOnly" to s.widgetFavouritesOnly,
             "installSalt" to s.installSalt.toString(),
+            "weekNotes" to s.weekNotes.entries.sortedBy { it.key }.map {
+                linkedMapOf("week" to it.key.toString(), "text" to it.value)
+            },
+            "chapters" to s.chapters.map {
+                linkedMapOf("id" to it.id, "name" to it.name, "start" to it.start.toString(), "end" to it.end?.toString())
+            },
+            "people" to s.people.map {
+                linkedMapOf("id" to it.id, "name" to it.name, "frequency" to it.frequency.name, "nudge" to it.nudge)
+            },
+            "peopleNudge" to linkedMapOf("day" to s.peopleNudgeDay.name, "time" to s.peopleNudgeTime.toString()),
         )
         return Json.write(root)
     }
@@ -107,6 +121,34 @@ object SettingsCodec {
             QuietHours(m["enabled"] as Boolean, LocalTime.parse(m["start"] as String), LocalTime.parse(m["end"] as String))
         }
 
+        // Lists restore item by item, so one damaged entry does not lose the rest.
+        fun <T> items(name: String, parse: (Map<*, *>) -> T): List<T>? = field(name) { v ->
+            (v as List<*>).mapNotNull { item -> runCatching { parse(item as Map<*, *>) }.getOrNull() }
+        }
+        val notes = items("weekNotes") { m ->
+            LocalDate.parse(m["week"] as String) to Story.cleanNote(m["text"] as String)!!
+        }?.toMap()
+        val chapters = items("chapters") { m ->
+            Chapter(
+                id = m["id"] as String,
+                name = Story.cleanName(m["name"] as String)!!,
+                start = LocalDate.parse(m["start"] as String),
+                end = (m["end"] as String?)?.let(LocalDate::parse),
+            )
+        }?.distinctBy { it.id }?.take(Story.MAX_CHAPTERS)
+        val people = items("people") { m ->
+            Person(
+                id = m["id"] as String,
+                name = Story.cleanName(m["name"] as String)!!,
+                frequency = Frequency.valueOf(m["frequency"] as String),
+                nudge = m["nudge"] as Boolean? ?: false,
+            )
+        }?.distinctBy { it.id }?.take(Story.MAX_PEOPLE)
+        val nudge = field("peopleNudge") { v ->
+            val m = v as Map<*, *>
+            DayOfWeek.valueOf(m["day"] as String) to LocalTime.parse(m["time"] as String)
+        }
+
         val settings = MementoSettings(
             life = life,
             granularity = field("granularity") { Granularity.valueOf(it as String) } ?: d.granularity,
@@ -121,6 +163,11 @@ object SettingsCodec {
             favourites = field("favourites") { v -> (v as List<*>).map { it as String }.toSet() } ?: emptySet(),
             widgetFavouritesOnly = field("widgetFavouritesOnly") { it as Boolean } ?: d.widgetFavouritesOnly,
             installSalt = field("installSalt") { (it as String).toLong() } ?: fallbackSalt,
+            weekNotes = notes ?: emptyMap(),
+            chapters = chapters ?: emptyList(),
+            people = people ?: emptyList(),
+            peopleNudgeDay = nudge?.first ?: d.peopleNudgeDay,
+            peopleNudgeTime = nudge?.second ?: d.peopleNudgeTime,
         )
         return DecodeResult.Ok(settings, skipped)
     }

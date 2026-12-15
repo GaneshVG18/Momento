@@ -6,6 +6,9 @@ import androidx.lifecycle.viewModelScope
 import app.memento.core.life.LifeConfig
 import app.memento.core.settings.MementoSettings
 import app.memento.core.settings.SettingsCodec
+import app.memento.core.story.Chapter
+import app.memento.core.story.Person
+import app.memento.core.story.Story
 import app.memento.core.schedule.ReminderKind
 import app.memento.mementoApp
 import app.memento.notify.Reminders
@@ -49,6 +52,26 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     fun toggleFavourite(id: String) = update {
         it.copy(favourites = if (id in it.favourites) it.favourites - id else it.favourites + id)
     }
+
+    /** Writes, replaces or (with blank text) removes the line for week cell [index]. */
+    fun setWeekNote(index: Int, text: String) = update { s ->
+        val birth = s.life?.birthDate ?: return@update s
+        s.copy(weekNotes = Story.withNote(s.weekNotes, birth, index, text))
+    }
+
+    fun saveChapter(chapter: Chapter) = update { s ->
+        s.copy(chapters = (s.chapters.filter { it.id != chapter.id } + chapter).take(Story.MAX_CHAPTERS))
+    }
+
+    fun deleteChapter(id: String) = update { s -> s.copy(chapters = s.chapters.filter { it.id != id }) }
+
+    fun savePerson(person: Person) = update { s ->
+        val i = s.people.indexOfFirst { it.id == person.id }
+        val people = if (i >= 0) s.people.toMutableList().also { it[i] = person } else s.people + person
+        s.copy(people = people.take(Story.MAX_PEOPLE))
+    }
+
+    fun deletePerson(id: String) = update { s -> s.copy(people = s.people.filter { it.id != id }) }
 
     fun update(transform: (MementoSettings) -> MementoSettings) {
         viewModelScope.launch {

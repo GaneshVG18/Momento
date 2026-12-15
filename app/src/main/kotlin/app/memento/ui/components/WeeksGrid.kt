@@ -13,7 +13,11 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -24,6 +28,7 @@ import androidx.compose.ui.unit.dp
 import app.memento.core.life.CellState
 import app.memento.core.life.Granularity
 import app.memento.core.life.LifeGrid
+import app.memento.core.story.Band
 import app.memento.ui.dots.DOT_FILL
 import app.memento.ui.theme.LocalMotion
 import app.memento.ui.theme.LocalPalette
@@ -43,6 +48,9 @@ fun LifeGridView(
     grid: LifeGrid,
     modifier: Modifier = Modifier,
     description: String,
+    noted: Set<Int> = emptySet(),
+    bands: List<Band> = emptyList(),
+    onCellTap: ((Int) -> Unit)? = null,
 ) {
     val palette = LocalPalette.current
     val perRow = displayColumns(grid.granularity)
@@ -63,12 +71,24 @@ fun LifeGridView(
     } else {
         1f
     }
+    val geometry = GridGeometry(perRow, rows, decadeRows)
     BoxWithConstraints(modifier.fillMaxWidth()) {
         val pitch = (maxWidth - GUTTER) / perRow
+        val tap = if (onCellTap == null) Modifier else Modifier.pointerInput(grid, onCellTap) {
+            detectTapGestures { at ->
+                val gutter = GUTTER.toPx()
+                val p = (size.width - gutter) / perRow
+                val index = geometry.cellAt(at.x - gutter, at.y, p) ?: return@detectTapGestures
+                if (index < grid.totalCells && grid.stateOf(index).let { it == CellState.PAST || it == CellState.CURRENT }) {
+                    onCellTap(index)
+                }
+            }
+        }
         Canvas(
             Modifier
                 .fillMaxWidth()
                 .height(pitch * (rows + gaps * DECADE_GAP))
+                .then(tap)
                 .semantics { contentDescription = description },
         ) {
             val gutter = GUTTER.toPx()
@@ -77,18 +97,37 @@ fun LifeGridView(
             val r = p * (if (perRow >= 52) WEEK_FILL else GRID_FILL) / 2f
             for (row in 0 until rows step decadeRows) {
                 val age = row * yearsPerRow
-                val y = (row + (row / decadeRows) * (if (decadeRows > 1) DECADE_GAP else 0f)) * p
+                val y = geometry.rowTop(row, p)
                 val text = measurer.measure(age.toString(), labelStyle)
                 drawText(text, topLeft = Offset(0f, y + p / 2f - text.size.height / 2f))
             }
+            // Chapters sit behind the dots as faint washes, one rounded strip per row they cross.
+            for (band in bands) {
+                val color = palette.ink.copy(alpha = if (band.tone == 0) BAND_ALPHA else BAND_ALPHA_ALT)
+                var i = band.cells.first
+                while (i <= band.cells.last) {
+                    val row = i / perRow
+                    val last = minOf(band.cells.last, row * perRow + perRow - 1)
+                    val inset = p * 0.06f
+                    drawRoundRect(
+                        color,
+                        topLeft = Offset(gutter + (i % perRow) * p + inset, geometry.rowTop(row, p) + inset),
+                        size = Size((last - i + 1) * p - inset * 2, p - inset * 2),
+                        cornerRadius = CornerRadius(p * 0.5f),
+                    )
+                    i = last + 1
+                }
+            }
             for (i in 0 until grid.totalCells) {
                 val row = i / perRow
-                val gapsAbove = if (decadeRows > 1) row / decadeRows else 0
-                val cx = gutter + (i % perRow) * p + p / 2f
-                val cy = (row + gapsAbove * DECADE_GAP) * p + p / 2f
-                val c = Offset(cx, cy)
+                val c = Offset(gutter + (i % perRow) * p + p / 2f, geometry.rowTop(row, p) + p / 2f)
                 when (grid.stateOf(i)) {
-                    CellState.PAST -> drawCircle(palette.ink, r, c)
+                    CellState.PAST -> if (i in noted) {
+                        // A written week reads as an open ring among solid dots: there, but quiet.
+                        drawCircle(palette.ink, p * NOTE_RING, c, style = Stroke(width = p * NOTE_STROKE))
+                    } else {
+                        drawCircle(palette.ink, r, c)
+                    }
                     CellState.CURRENT -> {
                         drawCircle(palette.accent, p * 0.42f, c)
                         drawCircle(palette.accent, p * 1.15f, c, alpha = ringAlpha, style = Stroke(width = p * 0.16f))
@@ -100,6 +139,36 @@ fun LifeGridView(
         }
     }
 }
+
+/** Where rows sit, decade gaps included, and which cell a point falls on. */
+private class GridGeometry(val perRow: Int, val rows: Int, val decadeRows: Int) {
+    fun rowTop(row: Int, pitch: Float): Float {
+        val gapsAbove = if (decadeRows > 1) row / decadeRows else 0
+        return (row + gapsAbove * DECADE_GAP) * pitch
+    }
+
+    /** The cell under (x, y), x measured from the end of the age gutter. Taps in a gap pick the nearer row. */
+    fun cellAt(x: Float, y: Float, pitch: Float): Int? {
+        if (x < -pitch / 2f) return null
+        val col = (x / pitch).toInt().coerceIn(0, perRow - 1)
+        var best = -1
+        var bestDistance = Float.MAX_VALUE
+        for (row in 0 until rows) {
+            val d = kotlin.math.abs(rowTop(row, pitch) + pitch / 2f - y)
+            if (d < bestDistance) { bestDistance = d; best = row }
+        }
+        if (best < 0 || bestDistance > pitch) return null
+        return best * perRow + col
+    }
+}
+
+/** A written week's ring: radius and stroke as shares of the pitch. */
+private const val NOTE_RING = 0.27f
+private const val NOTE_STROKE = 0.13f
+
+/** Chapter washes, in two tones so neighbours stay apart. */
+private const val BAND_ALPHA = 0.06f
+private const val BAND_ALPHA_ALT = 0.12f
 
 /** Room on the left for the age at the start of each decade. */
 private val GUTTER = 22.dp

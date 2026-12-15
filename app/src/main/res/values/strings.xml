@@ -20,4 +20,8 @@
     <string name="reminder_day">Day %1$s</string>
     <string name="reminder_save">Save</string>
     <string name="reminder_later">Later</string>
+    <string name="channel_people">Time together</string>
+    <string name="channel_people_detail">Once a week, the name of someone you wanted more time with.</string>
+    <string name="wallpaper_label">MEMENTO · weeks</string>
+    <string name="wallpaper_description">Your life in weeks. Draws only when you look and moves on by itself each week.</string>
 </resources>

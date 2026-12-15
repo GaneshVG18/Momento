@@ -88,6 +88,7 @@ object Reminders {
             }
         }
         manager.createNotificationChannels(channels)
+        PeopleNudges.createChannel(context)
     }
 
     /** Whether Android will show MEMENTO's notifications at all (permission and app switch). */
@@ -107,6 +108,7 @@ object Reminders {
         now: ZonedDateTime = ZonedDateTime.now(ZoneId.systemDefault()),
     ) {
         for (kind in ReminderKind.entries) schedule(context, settings, kind, now)
+        PeopleNudges.schedule(context, settings, now)
     }
 
     fun schedule(context: Context, settings: MementoSettings, kind: ReminderKind, now: ZonedDateTime) {

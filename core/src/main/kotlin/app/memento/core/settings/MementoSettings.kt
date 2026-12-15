@@ -5,6 +5,9 @@ import app.memento.core.life.LifeConfig
 import app.memento.core.schedule.QuietHours
 import app.memento.core.schedule.ReminderKind
 import app.memento.core.schedule.ReminderSlot
+import app.memento.core.story.Chapter
+import app.memento.core.story.Person
+import java.time.LocalDate
 
 enum class ThemeMode { SYSTEM, LIGHT, DARK, BLACK }
 
@@ -31,6 +34,13 @@ data class MementoSettings(
     val widgetFavouritesOnly: Boolean = false,
     /** Random per install, so message order differs between people. */
     val installSalt: Long = 0L,
+    /** One line for a week, keyed by a date inside that week. */
+    val weekNotes: Map<LocalDate, String> = emptyMap(),
+    val chapters: List<Chapter> = emptyList(),
+    val people: List<Person> = emptyList(),
+    /** Weekday and time of the gentle note about someone, when any person has it on. */
+    val peopleNudgeDay: java.time.DayOfWeek = java.time.DayOfWeek.SUNDAY,
+    val peopleNudgeTime: java.time.LocalTime = java.time.LocalTime.of(11, 0),
 ) {
     fun slot(kind: ReminderKind): ReminderSlot = slots[kind] ?: ReminderSlot.default(kind)
 

@@ -5,6 +5,9 @@ import app.memento.core.life.LifeConfig
 import app.memento.core.schedule.QuietHours
 import app.memento.core.schedule.ReminderKind
 import app.memento.core.schedule.ReminderSlot
+import app.memento.core.story.Chapter
+import app.memento.core.story.Frequency
+import app.memento.core.story.Person
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -30,6 +33,14 @@ class SettingsCodecTest {
         favourites = setOf("time-01", "evening-03"),
         widgetFavouritesOnly = true,
         installSalt = -1234567890123L,
+        weekNotes = mapOf(LocalDate.parse("2014-07-01") to "First day at college. Rain, and a \"new\" friend: Shiva."),
+        chapters = listOf(
+            Chapter("a1", "College", LocalDate.parse("2014-07-01"), LocalDate.parse("2018-05-30")),
+            Chapter("b2", "Synacor", LocalDate.parse("2025-07-02"), null),
+        ),
+        people = listOf(Person("p1", "Amma", Frequency.MONTHLY, nudge = true), Person("p2", "Vijju", Frequency.WEEKLY)),
+        peopleNudgeDay = DayOfWeek.SATURDAY,
+        peopleNudgeTime = LocalTime.of(10, 30),
     )
 
     @Test fun `round trip keeps everything`() {
@@ -65,5 +76,15 @@ class SettingsCodecTest {
     @Test fun `json escapes survive`() {
         val v = Json.parse(Json.write(mapOf("s" to "line\nbreak \"quoted\" \\ \u0001 ✓")))
         assertEquals("line\nbreak \"quoted\" \\ \u0001 ✓", (v as Map<*, *>)["s"])
+    }
+
+    @Test fun `a damaged note or chapter is dropped without losing the others`() {
+        val text = SettingsCodec.encode(full)
+            .replace("\"week\": \"2014-07-01\"", "\"week\": \"not-a-date\"")
+            .replace("\"start\": \"2025-07-02\"", "\"start\": 5")
+        val r = SettingsCodec.decode(text, 0) as SettingsCodec.DecodeResult.Ok
+        assertTrue(r.settings.weekNotes.isEmpty())
+        assertEquals(listOf("a1"), r.settings.chapters.map { it.id })
+        assertEquals(2, r.settings.people.size)
     }
 }
