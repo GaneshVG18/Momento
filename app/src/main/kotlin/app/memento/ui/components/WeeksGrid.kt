@@ -16,7 +16,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.RoundRect
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.contentDescription
@@ -108,13 +109,28 @@ fun LifeGridView(
                 while (i <= band.cells.last) {
                     val row = i / perRow
                     val last = minOf(band.cells.last, row * perRow + perRow - 1)
+                    // Rows inside one decade block touch, so a chapter reads as one wash, not stripes.
                     val inset = p * 0.06f
-                    drawRoundRect(
-                        color,
-                        topLeft = Offset(gutter + (i % perRow) * p + inset, geometry.rowTop(row, p) + inset),
-                        size = Size((last - i + 1) * p - inset * 2, p - inset * 2),
-                        cornerRadius = CornerRadius(p * 0.5f),
-                    )
+                    val joinsAbove = row % decadeRows != 0 && row * perRow - 1 >= band.cells.first
+                    val joinsBelow = (row + 1) % decadeRows != 0 && (row + 1) * perRow <= band.cells.last
+                    val top = geometry.rowTop(row, p) + if (joinsAbove) 0f else inset
+                    val bottom = geometry.rowTop(row, p) + p - if (joinsBelow) 0f else inset
+                    val round = CornerRadius(p * 0.35f)
+                    val path = Path().apply {
+                        addRoundRect(
+                            RoundRect(
+                                left = gutter + (i % perRow) * p + inset,
+                                top = top,
+                                right = gutter + (last % perRow + 1) * p - inset,
+                                bottom = bottom,
+                                topLeftCornerRadius = if (joinsAbove) CornerRadius.Zero else round,
+                                topRightCornerRadius = if (joinsAbove) CornerRadius.Zero else round,
+                                bottomRightCornerRadius = if (joinsBelow) CornerRadius.Zero else round,
+                                bottomLeftCornerRadius = if (joinsBelow) CornerRadius.Zero else round,
+                            ),
+                        )
+                    }
+                    drawPath(path, color)
                     i = last + 1
                 }
             }

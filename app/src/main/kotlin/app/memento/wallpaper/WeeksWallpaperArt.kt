@@ -2,6 +2,7 @@ package app.memento.wallpaper
 
 import android.graphics.Canvas
 import android.graphics.Paint
+import android.graphics.Path
 import android.graphics.RectF
 import android.graphics.Typeface
 import androidx.compose.ui.graphics.toArgb
@@ -78,14 +79,27 @@ object WeeksWallpaperArt {
         // Chapters: faint washes behind the dots, one strip per row.
         for (band in frame.bands) {
             fill.color = ink
-            fill.alpha = ((if (band.tone == 0) 0.06f else 0.12f) * 255).toInt()
+            fill.alpha = ((if (band.tone == 0) 0.08f else 0.15f) * 255).toInt()
             var i = band.cells.first
             while (i <= band.cells.last) {
                 val row = i / PER_ROW
                 val last = minOf(band.cells.last, row * PER_ROW + PER_ROW - 1)
                 val inset = p * 0.06f
-                val rect = RectF(left + (i % PER_ROW) * p + inset, rowTop(row) + inset, left + (last + 1 - row * PER_ROW) * p - inset, rowTop(row) + p - inset)
-                canvas.drawRoundRect(rect, p / 2f, p / 2f, fill)
+                val joinsAbove = row % DECADE_ROWS != 0 && row * PER_ROW - 1 >= band.cells.first
+                val joinsBelow = (row + 1) % DECADE_ROWS != 0 && (row + 1) * PER_ROW <= band.cells.last
+                val rect = RectF(
+                    left + (i % PER_ROW) * p + inset,
+                    rowTop(row) + if (joinsAbove) 0f else inset,
+                    left + (last + 1 - row * PER_ROW) * p - inset,
+                    rowTop(row) + p - if (joinsBelow) 0f else inset,
+                )
+                val c = p * 0.35f
+                val top = if (joinsAbove) 0f else c
+                val bottom = if (joinsBelow) 0f else c
+                val path = Path().apply {
+                    addRoundRect(rect, floatArrayOf(top, top, top, top, bottom, bottom, bottom, bottom), Path.Direction.CW)
+                }
+                canvas.drawPath(path, fill)
                 i = last + 1
             }
         }

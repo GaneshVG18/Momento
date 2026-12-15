@@ -231,7 +231,13 @@ fun WeekSheetContent(
         )
         Spacer(Modifier.height(16.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            MementoButton("Keep", { onSave(week, text); onDismiss() }, Modifier.weight(1f), enabled = text.isNotBlank() && text.trim() != existing)
+            val changed = Story.cleanNote(text) != existing
+            MementoButton(
+                if (changed || existing == null) "Keep" else "Done",
+                { if (changed) onSave(week, text); onDismiss() },
+                Modifier.weight(1f),
+                enabled = text.isNotBlank() || existing != null,
+            )
             if (existing != null) {
                 MementoButton("Remove", { onSave(week, ""); onDismiss() }, kind = ButtonKind.Secondary)
             } else {
