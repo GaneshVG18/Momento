@@ -30,10 +30,34 @@ class WidgetLogicTest {
     @Test
     fun gridBitmapsStayWithinTheBoxAndSizeLimit() {
         val grid = LifeGrid.of(LifeCalculator.snapshot(Fixtures.config, Fixtures.today), Granularity.WEEKS)
-        val layers = DotBitmaps.grid(grid, 52, widthPx = 1000, heightPx = 560)
+        val layers = DotBitmaps.lifeGrid(grid, widthPx = 1000, heightPx = 560)
         assertTrue(layers.widthPx <= 1000 && layers.heightPx <= 560)
-        assertEquals(layers.base.width, layers.now.width)
         assertTrue(layers.widthPx * layers.heightPx <= 900_000)
+        assertTrue("the current week is marked", layers.nowX >= 0f && layers.nowY >= 0f)
+    }
+
+    @Test
+    fun gridRowsHoldWholeYearsSoDecadesLineUp() {
+        val grid = LifeGrid.of(LifeCalculator.snapshot(Fixtures.config, Fixtures.today), Granularity.MONTHS)
+        val fit = DotBitmaps.lifeFit(grid, 894f, 280f)
+        assertTrue(fit.yearsPerRow in listOf(1, 2, 5, 10))
+        assertEquals(fit.yearsPerRow * 12, fit.columns)
+        assertEquals(10 / fit.yearsPerRow, fit.decadeRows)
+    }
+
+    @Test
+    fun tooFineAGridFallsBackToACoarserOne() {
+        val s = LifeCalculator.snapshot(Fixtures.config, Fixtures.today)
+        // 298 x 93 dp at xxhdpi: weeks would be under a dot of 2.8 dp, months are not.
+        assertEquals(Granularity.MONTHS, widgetGranularity(s, Granularity.WEEKS, 894f, 279f, 3f))
+        assertEquals(Granularity.WEEKS, widgetGranularity(s, Granularity.WEEKS, 1800f, 1600f, 3f))
+    }
+
+    @Test
+    fun heroBitmapMatchesTheDotGrid() {
+        val bmp = DotBitmaps.hero("34.2", 2, 10f)
+        assertEquals(70, bmp.height)
+        assertEquals(190, bmp.width)
     }
 
     @Test

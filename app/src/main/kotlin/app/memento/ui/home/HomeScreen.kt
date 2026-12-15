@@ -26,6 +26,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import app.memento.core.format.LifeFormat
@@ -94,16 +95,19 @@ fun HomeScreen(
             Spacer(Modifier.height(16.dp))
         }
         val percent = LifeFormat.percent(s.percentTenths)
-        Row(verticalAlignment = Alignment.Bottom) {
+        Row(verticalAlignment = Alignment.Top) {
             DotMatrixText(
                 text = percent,
-                pitch = 9.dp,
+                pitch = 10.dp,
                 color = palette.ink,
-                ghost = palette.ink.copy(alpha = 0.08f),
+                ghost = palette.ink.copy(alpha = 0.09f),
+                dimFrom = percent.indexOf('.'),
+                dimColor = palette.inkFaint,
+                reveal = true,
                 contentDescription = "$percent percent of your $horizonText lived",
             )
             Spacer(Modifier.width(8.dp))
-            DotMatrixText(text = "%", pitch = 4.dp, color = palette.accent, contentDescription = "")
+            Text("%", style = MementoType.figure, color = palette.inkMuted, modifier = Modifier.clearAndSetSemantics { })
         }
         Spacer(Modifier.height(16.dp))
         Text(

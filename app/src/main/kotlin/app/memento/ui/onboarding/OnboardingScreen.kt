@@ -11,6 +11,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -38,6 +39,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
@@ -145,21 +147,37 @@ fun OnboardingScreen(
 @Composable
 private fun Welcome(onBegin: () -> Unit) {
     val palette = LocalPalette.current
-    Spacer(Modifier.height(72.dp))
-    DotMatrixText("MEMENTO", pitch = 6.dp, color = palette.ink, ghost = palette.ink.copy(alpha = 0.08f))
-    Spacer(Modifier.height(40.dp))
-    Text("You are alive.", style = MementoType.display, color = palette.ink, modifier = Modifier.semantics { heading() })
-    Spacer(Modifier.height(16.dp))
-    Text(
-        "A quiet count of the time you have had, and the time still open to you. On your home screen, every day.",
-        style = MementoType.body,
-        color = palette.inkMuted,
-    )
-    Spacer(Modifier.height(32.dp))
-    Label("No account. No internet. Nothing leaves this phone.", color = palette.inkFaint)
-    Spacer(Modifier.height(48.dp))
-    MementoButton("Begin", onBegin, Modifier.fillMaxWidth())
-    Spacer(Modifier.height(24.dp))
+    // A poster: the wordmark large at the top, the words and the button low, where a thumb is.
+    val screen = LocalConfiguration.current.screenHeightDp.dp
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val pitch = (maxWidth / 41).coerceAtMost(10.dp)
+        Column(Modifier.fillMaxWidth().heightIn(min = screen - 140.dp)) {
+            Spacer(Modifier.height(40.dp))
+            DotMatrixText(
+                "MEMENTO",
+                pitch = pitch,
+                color = palette.ink,
+                ghost = palette.ink.copy(alpha = 0.09f),
+                reveal = true,
+            )
+            Spacer(Modifier.height(16.dp))
+            Label("A count, not a countdown")
+            Spacer(Modifier.height(48.dp))
+            Spacer(Modifier.weight(1f))
+            Text("You are alive.", style = MementoType.display, color = palette.ink, modifier = Modifier.semantics { heading() })
+            Spacer(Modifier.height(16.dp))
+            Text(
+                "A quiet count of the time you have had, and the time still open to you. On your home screen, every day.",
+                style = MementoType.body,
+                color = palette.inkMuted,
+            )
+            Spacer(Modifier.height(28.dp))
+            Label("No account. No internet. Nothing leaves this phone.", color = palette.inkFaint)
+            Spacer(Modifier.height(32.dp))
+            MementoButton("Begin", onBegin, Modifier.fillMaxWidth())
+            Spacer(Modifier.height(24.dp))
+        }
+    }
 }
 
 @Composable

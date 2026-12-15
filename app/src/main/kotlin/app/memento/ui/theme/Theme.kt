@@ -7,6 +7,7 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.staticCompositionLocalOf
 import app.memento.core.settings.Accent
 import app.memento.core.settings.ThemeMode
 
@@ -18,6 +19,13 @@ fun paletteFor(theme: ThemeMode, accent: Accent, systemDark: Boolean): MementoPa
 }
 
 /**
+ * Whether MEMENTO may move: the hero's reveal and the pulse of the current week. Off unless the
+ * activity turns it on, so previews and screenshots are still, and off when the phone's
+ * animations are switched off.
+ */
+val LocalMotion = staticCompositionLocalOf { false }
+
+/**
  * Material 3 is used only for its plumbing (dialogs, ripples, text selection). The scheme is
  * derived from MEMENTO's palette so nothing purple or tonal leaks in from the defaults.
  */
@@ -25,6 +33,7 @@ fun paletteFor(theme: ThemeMode, accent: Accent, systemDark: Boolean): MementoPa
 fun MementoTheme(
     theme: ThemeMode = ThemeMode.SYSTEM,
     accent: Accent = Accent.SIGNAL,
+    motion: Boolean = false,
     content: @Composable () -> Unit,
 ) {
     val systemDark = isSystemInDarkTheme()
@@ -50,7 +59,7 @@ fun MementoTheme(
             outline = palette.inkFaint, outlineVariant = palette.rule,
         )
     }
-    CompositionLocalProvider(LocalPalette provides palette) {
+    CompositionLocalProvider(LocalPalette provides palette, LocalMotion provides motion) {
         MaterialTheme(colorScheme = scheme, content = content)
     }
 }

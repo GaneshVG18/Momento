@@ -53,12 +53,16 @@ class MainActivity : ComponentActivity() {
             val state by viewModel.state.collectAsStateWithLifecycle()
             when (val s = state) {
                 AppUiState.Loading -> MementoTheme { Blank() }
-                is AppUiState.Ready -> MementoTheme(s.settings.theme, s.settings.accent) {
+                is AppUiState.Ready -> MementoTheme(s.settings.theme, s.settings.accent, motion = animationsOn()) {
                     Root(s.settings, s.now)
                 }
             }
         }
     }
+
+    /** Respects "Remove animations" and developer animation scales of zero. */
+    private fun animationsOn(): Boolean =
+        android.provider.Settings.Global.getFloat(contentResolver, android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 1f) > 0f
 
     private enum class Screen { HOME, SETTINGS, EDIT_LIFE, REMINDERS, LINES }
 
